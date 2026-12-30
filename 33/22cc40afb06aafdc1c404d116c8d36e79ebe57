@@ -1,0 +1,14 @@
+index.html
+  h_5070e07894009d 6-7,10,13-30,32,34,36,38-39,42-44,46-63,65-72,74-81,83,86-93,95-423,426-573,578-1074,1076-1158
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3322cc40afb06aafdc1c404d116c8d36e79ebe57",
+  "prompts": {},
+  "humans": {
+    "h_5070e07894009d": {
+      "author": "harshvardhanrajdan <43501395+harshvardhanrajdan@users.noreply.github.com>"
+    }
+  }
+}
