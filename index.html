@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sa">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>The Vardhana Dynasty (Since c. 500 CE) — Living Historical Chronicle</title>
+  <title>वर्धनवंशः (प्रायः ५०० ई. तः) — जीवन्त-ऐतिहासिक-इतिहासः</title>
   <meta name="description" content="An interactive, animated chronicle of the Vardhana (Pushyabhuti) Dynasty—from Thanesar to Kannauj, Harshavardhana's golden age, and its enduring legacy." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Serif+Devanagari:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #12100e;
@@ -27,9 +27,14 @@
       --border: rgba(242, 233, 216, 0.1);
       --radius: 12px;
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-      --font-display: "Cormorant Garamond", Georgia, serif;
-      --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      --font-display: "Cormorant Garamond", "Noto Serif Devanagari", Georgia, serif;
+      --font-body: "Plus Jakarta Sans", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", "Noto Sans Devanagari", ui-monospace, monospace;
+    }
+
+    html[lang="sa"], html[lang="hi"] {
+      --font-display: "Noto Serif Devanagari", "Cormorant Garamond", Georgia, serif;
+      --font-body: "Noto Sans Devanagari", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     * { box-sizing: border-box; }
@@ -308,6 +313,46 @@
     .expand-toggle:hover {
       color: var(--ink);
       border-color: var(--copper-line);
+    }
+
+    .scrubber-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 0.34rem 0.65rem;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s var(--ease-out);
+    }
+
+    .lang-btn:hover {
+      color: var(--ink);
+    }
+
+    .lang-btn.active {
+      background: var(--copper-dim);
+      color: var(--copper-bright);
     }
 
     /* Dynasty Lineage Strip */
@@ -802,7 +847,14 @@
         <button class="era-btn" data-era="culture">Culture &amp; Faith</button>
         <button class="era-btn" data-era="aftermath">Enduring Legacy</button>
       </div>
-      <button class="expand-toggle" id="expandAllBtn">Expand all notes</button>
+      <div class="scrubber-actions">
+        <div class="lang-switch" role="group" aria-label="Language selector">
+          <button class="lang-btn active" data-lang="sa">संस्कृतम्</button>
+          <button class="lang-btn" data-lang="en">English</button>
+          <button class="lang-btn" data-lang="hi">हिन्दी</button>
+        </div>
+        <button class="expand-toggle" id="expandAllBtn">Expand all notes</button>
+      </div>
     </div>
   </nav>
 
@@ -1349,29 +1401,420 @@
         });
       });
 
+      let allExpanded = false;
+      let currentLang = "sa";
+
+      const I18N_UI = {
+        sa: {
+          title: "वर्धनवंशः (प्रायः ५०० ई. तः) — जीवन्त-ऐतिहासिक-इतिहासः",
+          eyebrow: "पुष्यभूति-इतिहासः · प्रायः ५०० ई. तः",
+          h1: "<em>वर्धन</em> राजवंशः",
+          lead: "स्थाण्वीश्वरस्य (थानेसरस्य) क्षेत्रीयराज्यात् आरभ्य हर्षवर्धनस्य अधीनं प्राचीन-उत्तरभारतस्य महान् एकीकृतसाम्राज्यं यावत्—तस्य नृपाणां, युद्धानां, संस्कृत-पुनर्जागरणस्य, चिरस्थायी-परम्परायाश्च सम्पूर्णः इतिहासः।",
+          stats: [
+            ["राजधान्यौ", "थानेसरः → कान्यकुब्जम्"],
+            ["हर्षसंवत्सरः", "६०६ ई."],
+            ["साम्राज्यशिखरम्", "४१-वर्षीयं शासनम्"],
+            ["प्रमुखसाक्षिणौ", "बाणभट्टः ह्वेनसाङ्गश्च"],
+          ],
+          eras: ["सर्वयुगानि (१२)", "उद्भवः उत्कर्षश्च", "६०६ ई. सङ्कटः", "हर्षसाम्राज्यम्", "संस्कृतिः धर्मश्च", "चिरस्थायी परम्परा"],
+          expand: "सर्वाणि विवरणानि पश्यतु",
+          collapse: "सर्वाणि विवरणानि संकोचयतु",
+          lineageTitle: "राजवंशावली",
+          lineageSub: "तत्तद्युगं गन्तुं नृपं स्पृशतु",
+          timelineTitle: "कालानुक्रमिक-इतिहासः",
+          timelineSub: "मूलस्रोतांसि प्रमुखजनाश्च द्रष्टुं पत्रं स्पृशतु",
+          readMore: "स्रोतांसि सन्दर्भश्च पश्यतु →",
+          readLess: "स्रोतांसि सन्दर्भश्च संकोचयतु ↑",
+          sourcesTitle: "प्रमुखानि ऐतिहासिक-स्रोतांसि",
+          sourcesSub: "इतिहास-प्रमाणानि",
+          sources: [
+            ["हर्षचरितम्", "राजकविना बाणभट्टेन रचितं संस्कृतचरितम्; स्थाण्वीश्वरस्य, प्रभाकरवर्धनस्य, ६०६ ई. सङ्कटस्य, हर्षस्य प्रारंभिकशासनस्य च प्रत्यक्षं वर्णनम्।"],
+            ["सी-यू-की (ह्वेनसाङ्गः)", "चीनीय-बौद्धयात्रिणः ह्वेनसाङ्गस्य (६३०–६४४ ई.) यात्रावृत्तान्तः; हर्षस्य शासनं, नालन्दा, प्रयागः, ध्रुवसेनः द्वितीयः, पुलकेशी द्वितीयश्च अत्र वर्णिताः।"],
+            ["ताम्रपत्राणि शिलालेखाश्च", "बांसखेड़ा-मधुबन-ताम्रशासनपत्राणि, सोनपत-ताम्रमुद्रा, ताङ्ग्-राजवंश-वृत्तान्ताः, रविकीर्तेः ६३४ ई. ऐहोळ-प्रशस्तिश्च।"],
+          ],
+          colophonLeft: "harshrajdan.com · वर्धनवंशस्य इतिहासः",
+          colophonRight: "प्रायः ५०० ई. तः · अविच्छिन्ना परम्परा",
+        },
+        hi: {
+          title: "वर्धन राजवंश (लगभग 500 ई. से) — जीवंत ऐतिहासिक समयरेखा",
+          eyebrow: "पुष्यभूति इतिहास · लगभग 500 ई. से",
+          h1: "<em>वर्धन</em> राजवंश",
+          lead: "स्थाण्वीश्वर (थानेसर) के क्षेत्रीय राज्य से लेकर हर्षवर्धन के अधीन प्राचीन उत्तर भारत के महान एकीकृत साम्राज्य तक—इसके राजाओं, युद्धों, संस्कृत पुनर्जागरण और चिरस्थायी विरासत का संपूर्ण इतिहास।",
+          stats: [
+            ["राजधानियाँ", "थानेसर → कन्नौज"],
+            ["हर्ष संवत", "606 ई."],
+            ["साम्राज्य शिखर", "41 वर्षों का शासन"],
+            ["प्रमुख साक्षी", "बाणभट्ट और ह्वेनसांग"],
+          ],
+          eras: ["सभी युग (12)", "उद्भव और उत्कर्ष", "606 ई. संकट", "हर्ष का साम्राज्य", "संस्कृति और धर्म", "चिरस्थायी विरासत"],
+          expand: "सभी विवरण खोलें",
+          collapse: "सभी विवरण बंद करें",
+          lineageTitle: "राजवंशावली",
+          lineageSub: "संबंधित युग देखने के लिए शासक पर क्लिक करें",
+          timelineTitle: "कालानुक्रमिक इतिहास",
+          timelineSub: "मूल स्रोत और प्रमुख पात्र देखने के लिए कार्ड पर क्लिक करें",
+          readMore: "स्रोत और संदर्भ पढ़ें →",
+          readLess: "स्रोत और संदर्भ छिपाएं ↑",
+          sourcesTitle: "प्रमुख ऐतिहासिक स्रोत",
+          sourcesSub: "इतिहास के प्रमाण",
+          sources: [
+            ["हर्षचरित", "राजकवि बाणभट्ट द्वारा रचित संस्कृत जीवन-चरित; थानेसर, प्रभाकरवर्धन, 606 ई. संकट और हर्ष के प्रारंभिक शासन का प्रत्यक्ष विवरण।"],
+            ["सी-यू-की (ह्वेनसांग)", "चीनी बौद्ध यात्री ह्वेनसांग (630–644 ई.) का यात्रा वृत्तांत; हर्ष के प्रशासन, नालंदा, प्रयाग, ध्रुवसेन द्वितीय और पुलकेशिन द्वितीय का प्रमुख स्रोत।"],
+            ["ताम्रपत्र और शिलालेख", "बांसखेड़ा व मधुबन ताम्रपत्र, सोनपत ताम्र मुहर, तांग राजवंश के अभिलेख और रविकीर्ति की 634 ई. ऐहोल प्रशस्ति।"],
+          ],
+          colophonLeft: "harshrajdan.com · वर्धन राजवंश का इतिहास",
+          colophonRight: "लगभग 500 ई. से · एक निरंतर गाथा",
+        },
+      };
+
+      const I18N_RULERS = {
+        sa: [
+          ["०१ · संस्थापकः", "नरवर्धनः", "प्रायः ५००–५२५ ई.", "प्रथमः ऐतिहासिकः नृपः; स्थाण्वीश्वरे <em>महाराजः</em> इति उपाधिं धारितवान्।"],
+          ["०२ · वंशपरम्परा", "राज्यवर्धनः प्रथमः", "प्रायः ५२५–५५५ ई.", "सरस्वती-यमुना-उपत्यकायां पुष्यभूतिराज्यं सुदृढं कृतवान्।"],
+          ["०३ · मैत्रीसंबन्धः", "आदित्यवर्धनः", "प्रायः ५५५–५८० ई.", "महासेनगुप्तदेव्या सह विवाहेन उत्तरगुप्तवंशेन सह सम्बन्धः स्थापितः।"],
+          ["०४ · सार्वभौमः", "प्रभाकरवर्धनः", "प्रायः ५८०–६०५ ई.", "प्रथमः <em>महाराजाधिराजः</em>; हूणान् पराजित्य स्थाण्वीश्वरम् उन्नतवान्।"],
+          ["०५ · ज्येष्ठपुत्रः", "राज्यवर्धनः द्वितीयः", "६०५–६०६ ई.", "मालवं पराजित्य गौडराजेन शशाङ्केन छलेन हतः।"],
+          ["०६ · सम्राट्", "हर्षवर्धनः", "६०६–६४७ ई.", "थानेसर-कान्यकुब्जौ एकीकृतवान्; नालन्दा-बाणभट्ट-ह्वेनसाङ्गानां आश्रयदाता।"],
+        ],
+        hi: [
+          ["01 · संस्थापक", "नरवर्धन", "लगभग 500–525 ई.", "प्रथम ऐतिहासिक शासक; थानेसर में <em>महाराज</em> की उपाधि धारण की।"],
+          ["02 · वंश परंपरा", "राज्यवर्धन प्रथम", "लगभग 525–555 ई.", "सरस्वती-यमुना दोआब में पुष्यभूति क्षेत्र को सुदृढ़ किया।"],
+          ["03 · वैवाहिक संधि", "आदित्यवर्धन", "लगभग 555–580 ई.", "महासेनगुप्तदेवी से विवाह कर उत्तर गुप्त वंश से संबंध जोड़ा।"],
+          ["04 · सार्वभौम", "प्रभाकरवर्धन", "लगभग 580–605 ई.", "प्रथम <em>महाराजाधिराज</em>; हूणों को रोका और थानेसर को प्रतिष्ठित किया।"],
+          ["05 · ज्येष्ठ पुत्र", "राज्यवर्धन द्वितीय", "605–606 ई.", "मालवा को पराजित किया, फिर गौड़ के शशांक द्वारा छल से मारे गए।"],
+          ["06 · सम्राट", "हर्षवर्धन", "606–647 ई.", "थानेसर व कन्नौज को एक किया; नालंदा, बाणभट्ट और ह्वेनसांग के संरक्षक।"],
+        ],
+      };
+
+      const I18N_EVENTS = {
+        sa: [
+          {
+            year: "प्रायः ५००–५८० ई.", place: "स्थाण्वीश्वरम् (थानेसरः, हरियाणा)", tag: "उद्भवः उत्कर्षश्च",
+            title: "पुष्यभूतिवंशस्य मूलम्",
+            summary: "गुप्तसाम्राज्यस्य अवनतेः हूणाक्रमणानां च अनन्तरं पुष्यभूतिवंशः स्थाण्वीश्वरे प्रतिष्ठितः अभवत्। नरवर्धनः, राज्यवर्धनः प्रथमः, आदित्यवर्धनश्च <em>महाराजाः</em> भूत्वा उत्तरगुप्तवंशेन सह विवाहसम्बन्धं स्थापितवन्तः।",
+            h1: "ऐतिहासिकः सन्दर्भः", p1: "बाणभट्टस्य <em>हर्षचरिते</em> अस्य वंशस्य मूलं शैवभक्तात् पुष्यभूतेः वर्णितम्, ताम्रपत्रेषु तु नरवर्धनात् वंशावली आरभ्यते। आदित्यवर्धनस्य महासेनगुप्तदेव्या सह विवाहेन वंशः गुप्तकालीनं गौरवं प्राप्तवान्।",
+            h2: "प्रमुखजनाः प्रमाणानि च", ul: ["<strong>पुष्यभूतिः:</strong> परम्परागतः आदिपुरुषः", "<strong>नरवर्धनः → आदित्यवर्धनः:</strong> प्रारंभिकाः <em>महाराजाः</em>", "<strong>स्रोतांसि:</strong> सोनपत-मुद्रा, बांसखेड़ा-मधुबन-ताम्रपत्राणि"]
+          },
+          {
+            year: "प्रायः ५८०–६०५ ई.", place: "स्थाण्वीश्वरः पश्चिमोत्तरसीमा च", tag: "उद्भवः उत्कर्षश्च",
+            title: "प्रभाकरवर्धनस्य सार्वभौम-अभ्युदयः",
+            summary: "चतुर्थः नृपः प्रभाकरवर्धनः <em>महाराजाधिराजः</em> इति उपाधिं गृहीतवान्। हूणान्, गुर्जरान्, मालवान्, गान्धारान् च विजित्य सः स्वपुत्रीं राज्यश्रीं कान्यकुब्जस्य मौखरिनृपेण ग्रहवर्मणा सह परिणेतवान्।",
+            h1: "स्थाण्वीश्वर-कान्यकुब्ज-मैत्री", p1: "राज्यश्रियाः ग्रहवर्मणा सह विवाहेन गङ्गा-यमुना-प्रदेशस्य द्वे प्रमुखराजकुले एकीभूते। राज्ञी यशोमती राज्यवर्धनं, हर्षवर्धनं (जन्म प्रायः ५९० ई.), राज्यश्रीं च प्रसूतवती।",
+            h2: "प्रमुखजनाः", ul: ["<strong>प्रभाकरवर्धनः:</strong> \"हूणहरिणकेसरी\" (<em>हर्षचरितम्</em>)", "<strong>राज्ञी यशोमती:</strong> स्थाण्वीश्वरस्य पट्टमहिषी", "<strong>ग्रहवर्मा:</strong> कान्यकुब्जस्य मौखरिनृपः"]
+          },
+          {
+            year: "६०५ ई.", place: "स्थाण्वीश्वरः (सरस्वतीतीरम्)", tag: "६०६ ई. सङ्कटः",
+            title: "प्रभाकरवर्धनस्य निधनं यशोमत्याः सतीत्वञ्च",
+            summary: "यदा युवराजः राज्यवर्धनः उत्तरपश्चिमे हूणैः सह युद्धं कुर्वन्नासीत्, तदा प्रभाकरवर्धनः गम्भीररोगेण पीडितः। पत्युः वियोगं असहमाना राज्ञी यशोमती सरस्वतीतीरे अग्निप्रवेशं कृतवती।",
+            h1: "प्रत्यक्षं विवरणम्", p1: "<em>हर्षचरिते</em> बाणभट्टः वर्णयति यत् मृगयातः प्रत्यागतः पञ्चदशवर्षीयः हर्षः मातरं यशोमतीं निवारयितुं बहु प्रयत्नं कृतवान्। युद्धात् प्रत्यागतः राज्यवर्धनः प्रथमं संन्यासं स्वीकर्तुम् ऐच्छत्।",
+            h2: "परिणामः", ul: ["<strong>राज्यवर्धनः द्वितीयः:</strong> अनिच्छया राज्यासनं स्वीकृतवान्", "<strong>हर्षवर्धनः:</strong> पितुः निधने १५-वर्षीयः आसीत्"]
+          },
+          {
+            year: "६०५–६०६ ई.", place: "कान्यकुब्जं गौडसीमा च", tag: "६०६ ई. सङ्कटः",
+            title: "कान्यकुब्ज-हत्याकाण्डः राज्यवर्धनवधश्च",
+            summary: "मालवराजः देवगुप्तः ग्रहवर्माणं हत्वा राज्यश्रीं बन्दीकृतवान्। राज्यवर्धनः देवगुप्तं जितवान्, किन्तु गौडराजेन शशाङ्केन छलेन हतः। तस्मिन्नेव सङ्कटे राज्यश्री बन्धनात् पलाय्य विन्ध्याटवीं गतवती।",
+            h1: "ऐतिहासिकौ दृष्टिकोणावुभौ", p1: "बाणभट्टः ह्वेनसाङ्गश्च उभौ लिखतः यत् शशाङ्कः विश्वासघातेन राज्यवर्धनं स्वशिबिरे आनीय मारितवान्। ततः शशाङ्कः किञ्चित्कालं कान्यकुब्जम् अधिकृत्य पूर्वं प्रति निवृत्तः।",
+            h2: "प्रमुखप्रतिपक्षौ", ul: ["<strong>देवगुप्तः:</strong> मालवराजः, राज्यवर्धनेन पराजितः", "<strong>शशाङ्कः:</strong> गौडाधिपतिः (कर्णसुवर्णम्)"]
+          },
+          {
+            year: "६०६ ई.", place: "स्थाण्वीश्वरः → विन्ध्याटवी → कान्यकुब्जम्", tag: "६०६ ई. सङ्कटः",
+            title: "हर्षस्य राज्यारोहणं राज्यश्रियाः रक्षा च",
+            summary: "षोडशवर्षीये वयसि ६०६ ई. वर्षे हर्षवर्धनः सिंहासनम् आरूढवान्—यतः <strong>हर्षसंवत्सरः</strong> प्रवर्तितः। बौद्धभिक्षुणा दिवाकरमित्रेण सह विन्ध्यपर्वतेषु गत्वा सः चिताप्रवेशात् पूर्वमेव भगिनीं राज्यश्रीं रक्षितवान्।",
+            h1: "द्वयोः राज्ययोः एकीकरणम्", p1: "मौखरि-उत्तराधिकारिणः अभावे कान्यकुब्जस्य मन्त्रिणः हर्षं राज्यशासनाय आमन्त्रितवन्तः। हर्षः राजधानीं कान्यकुब्जम् आनीय राज्यश्रिया सह सहशासनं कृतवान्।",
+            h2: "प्रमुखजनाः", ul: ["<strong>हर्षवर्धनः:</strong> १६-वर्षीये अभिषिक्तः; <em>शीलादित्यः</em>", "<strong>राज्यश्री:</strong> सम्मितीय-बौद्धदर्शन-विदुषी सहशासिका", "<strong>दिवाकरमित्रः:</strong> रक्षणे सहायकः बौद्धमुनिः"]
+          },
+          {
+            year: "६०६–६१२ ई.", place: "उत्तर-पूर्व-भारतम्", tag: "हर्षसाम्राज्यम्",
+            title: "षड्वर्षीयं दिग्विजयं कामरूप-मैत्री च",
+            summary: "हर्षः कामरूपस्य (असमस्य) राज्ञा भास्करवर्मणा सह शशाङ्कविरुद्धां मैत्रीं कृत्वा षड्वर्षाणि यावत् उत्तरभारते विजययात्रां कृतवान्। ६१२ ई. पर्यन्तं सः <em>सकलोत्तरापथनाथः</em> अभवत्।",
+            h1: "सैन्यबलम्", p1: "ह्वेनसाङ्गस्य मते हर्षस्य सेनायां ६०,००० गजाः १,००,००० अश्वाश्च आसन्। ६३७ ई. के आसपास शशाङ्कस्य मृत्योः अनन्तरं मगध-ओड्रप्रदेशौ अपि हर्षसाम्राज्ये विलीनौ।",
+            h2: "मित्राणि भूगोलश्च", ul: ["<strong>भास्करवर्मा:</strong> कामरूपनरेशः, आजीवनं मित्रम्", "<strong>राजधानी:</strong> गङ्गातटे स्थितं कान्यकुब्जम्"]
+          },
+          {
+            year: "प्रायः ६१८–६३४ ई.", place: "नर्मदानदीतीरम्", tag: "हर्षसाम्राज्यम्",
+            title: "नर्मदातीरे पुलकेशिना द्वितीयेन सह सङ्घर्षः",
+            summary: "दक्षिणापथं जेतुं प्रस्थितः हर्षः बादामी-चालुक्यसम्राजा <strong>पुलकेशिना द्वितीयेन</strong> नर्मदानद्याः तटे निवारितः। ततः नर्मदा नदी उभयोः साम्राज्ययोः स्थिरा सीमा अभवत्।",
+            h1: "ऐहोळ-प्रशस्तिः (६३४ ई.)", p1: "पुलकेशिद्वितीयस्य कविः रविकीर्तिः ऐहोळशिलालेखे लिखति यत् युद्धे गजपतनेन हर्षस्य \"हर्षः\" विगलितः। ह्वेनसाङ्गोऽपि महाराष्ट्रस्य अपराजयत्वं समर्थयति।",
+            h2: "रणनीतिकः परिणामः", ul: ["<strong>दक्षिणसीमा:</strong> नर्मदा नदी", "<strong>प्रतिद्वन्द्वी सम्राट्:</strong> बादामी-चालुक्यः पुलकेशी द्वितीयः"]
+          },
+          {
+            year: "प्रायः ६२७–६४१ ई.", place: "वल्लभी (भावनगरम्, गुजरातम्)", tag: "हर्षसाम्राज्यम्",
+            title: "पश्चिम-अभियानं वल्लभी-विवाहसन्धिश्च",
+            summary: "हर्षः गुजरातस्य मैत्रकवंशीयेन वल्लभ्याः राज्ञा <strong>ध्रुवसेनेन द्वितीयेन (बालादित्येन)</strong> सह युद्धानन्तरं स्वपुत्र्याः विवाहेन मैत्रीं स्थापितवान्।",
+            h1: "सामन्त-मैत्रीव्यवस्था", p1: "हर्षस्य साम्राज्यं प्रत्यक्षशासनस्य सामन्तमैत्र्याश्च समन्वयः आसीत्। ६४३ ई. वर्षे प्रयागसभायां ध्रुवसेनः द्वितीयः जामाता मित्ररूपेण च उपस्थितः आसीत्।",
+            h2: "प्रमुखजनाः", ul: ["<strong>ध्रुवसेनः द्वितीयः:</strong> वल्लभ्याः मैत्रकनृपः", "<strong>हर्षपुत्री:</strong> ह्वेनसाङ्गेन वर्णिता कन्या"]
+          },
+          {
+            year: "६३०–६४४ ई.", place: "कान्यकुब्जं, नालन्दा प्रयागश्च", tag: "संस्कृतिः धर्मश्च",
+            title: "ह्वेनसाङ्गः, नालन्दा महामोक्षपरिषच्च",
+            summary: "चीनीययात्री <strong>ह्वेनसाङ्गः</strong> हर्षस्य सुशासनस्य, न्यूनकरव्यवस्थायाः, नालन्दामहाविहारस्य च (१००–२०० ग्रामैः पोषितस्य) प्रशंसां कृतवान्। ६४३ ई. वर्षे कान्यकुब्ज-धर्मसभा तथा ७५-दिवसीया <strong>प्रयाग-महामोक्षपरिषद्</strong> आयोजिता।",
+            h1: "प्रयागस्य पञ्चवार्षिकदानम्", p1: "प्रतिपञ्चवर्षं गङ्गा-यमुना-सङ्गमे हर्षः शिवं, सूर्यं, बुद्धं च अर्चयित्वा सर्वं राजकोषं भिक्षुभ्यः, ब्राह्मणेभ्यः, दीनेभ्यश्च ददाति स्म—अन्ते स्ववस्त्राण्यपि दत्त्वा भगिन्याः राज्यश्रियाः वस्त्रं याचितवान्।",
+            h2: "अर्थव्यवस्था शासनञ्च", ul: ["<strong>राजस्वविभागः:</strong> चतुर्थांशः राज्ये, अमात्येभ्यः, विद्वद्भ्यः, दानाय च", "<strong>करः:</strong> षष्ठांशः भूमिकरः; सुगमयातायातव्यवस्था"]
+          },
+          {
+            year: "प्रायः ६२०–६४७ ई.", place: "राजसभा, कान्यकुब्जम्", tag: "संस्कृतिः धर्मश्च",
+            title: "संस्कृतसाहित्य-पुनर्जागरणं राजकविश्च",
+            summary: "हर्षस्य सभायां महाकविः <strong>बाणभट्टः</strong> (<em>हर्षचरितम्</em>, <em>कादम्बरी</em>) मयूरश्च आस्ताम्। स्वयं हर्षः <em>रत्नावली</em>, <em>प्रियदर्शिका</em>, <em>नागानन्दम्</em> इति त्रीणि संस्कृत-नाटकानि रचितवान्।",
+            h1: "सम्राजः स्वहस्ताक्षरम्", p1: "<strong>बांसखेड़ा-ताम्रपत्रस्य</strong> अन्ते हर्षस्य स्वहस्तेन लिखितं हस्ताक्षरं वर्तते—<em>\"स्वहस्तो मम महाराजाधिराजश्रीहर्षस्य\"</em>। <em>नागानन्दम्</em> अहिंसा-त्यागभावयोः अद्भुतः संगमः अस्ति।",
+            h2: "प्रमुखकृतयः", ul: ["<strong>हर्षचरितम्:</strong> संस्कृतगद्ये प्रथमम् ऐतिहासिकं चरितम्", "<strong>नाट्यत्रयी:</strong> <em>रत्नावली</em>, <em>प्रियदर्शिका</em>, <em>नागानन्दम्</em>"]
+          },
+          {
+            year: "६४१–६४६ ई.", place: "कान्यकुब्जम् ↔ चाङ्ग्-आन् (ताङ्ग्-चीनः)", tag: "हर्षसाम्राज्यम्",
+            title: "ताङ्ग्-राजवंशेन सह राजनयिक-सम्बन्धः",
+            summary: "ह्वेनसाङ्गस्य प्रत्यागमनानन्तरं हर्षः ६४१ ई. वर्षे चीनदेशस्य ताङ्ग्-सम्राजा <strong>ताइज़ोंगेन</strong> सह दूतविनिमयम् आरब्धवान्। बौद्धग्रन्थानां, विदुषां, शर्करा-निर्माणविद्यायाश्च आदानप्रदानम् अभवत्।",
+            h1: "हिमालय-रेशममार्ग-सम्पर्कः", p1: "ताङ्ग्-वृत्तान्तेषु हर्षः \"शीलोयितो\" (शीलादित्यः) इति नाम्ना प्रसिद्धः। ६४७–६४८ ई. वर्षे ताइज़ोंगः दूतं <strong>वाङ्ग्-शुआन्-त्से</strong> इत्येतं प्रेषितवान्।",
+            h2: "प्रमुखजनाः", ul: ["<strong>सम्राट् ताइज़ोंगः:</strong> ताङ्ग्-चीनस्य सम्राट्", "<strong>वाङ्ग्-शुआन्-त्से:</strong> चीनीय-राजदूतः"]
+          },
+          {
+            year: "६४७ ई. तः अनन्तरम्", place: "कान्यकुब्जम् → सम्पूर्ण-उत्तरभारतम्", tag: "चिरस्थायी परम्परा",
+            title: "कान्यकुब्ज-परिवर्तनं जीवन्ती परम्परा च",
+            summary: "६४७ ई. वर्षे हर्षवर्धनस्य निधनानन्तरं मन्त्री <strong>अरुणाश्वः</strong> किञ्चित्कालं कान्यकुब्जम् अधितस्थौ, ततः ६४८ ई. वर्षे वाङ्ग्-शुआन्-त्से तथा तिब्बती-नेपाली-सैन्यैः सह सङ्घर्षः अभवत्। यद्यपि केन्द्रीकृतं शासनं परिवर्तितं, तथापि वर्धनपरम्परा चिरस्थायिनी अभवत्—कान्यकुब्जं शतकानि यावत् भारतस्य साम्राज्यकेन्द्रम् आसीत्, <strong>हर्षसंवत्सरः (६०६ ई.)</strong> शिलालेखेषु प्रयुक्तः, तस्य नाटकानां नालन्दायाश्च प्रभावः अद्यापि जीवति।",
+            h1: "निरन्तरता सांस्कृतिक-प्रभावश्च", p1: "समकालीन-शिलालेखेषु ह्वेनसाङ्गे बाणभट्टे च हर्षस्य पत्न्याः पुत्राणां वा नाम न प्राप्यते (परवर्ती-कथासु \"दुर्गावती\" इति नाम षोडशशतकस्य राण्या दुर्गावत्या सह भ्रमेण युक्तं मन्यते)। यशोवर्मा, गुर्जर-प्रतिहाराश्च कान्यकुब्जस्य गौरवम् अग्रे नीतवन्तः।",
+            h2: "चिरस्थायी कीर्तिस्तम्भाः", ul: ["<strong>हर्षसंवत्सरः (६०६ ई.):</strong> शतकानि यावत् उत्तरभारते प्रयुक्तः", "<strong>कान्यकुब्जम्:</strong> उत्तरभारतस्य प्रमुखं साम्राज्यपीठम् अभवत्"]
+          },
+        ],
+        hi: [
+          {
+            year: "लगभग 500–580 ई.", place: "स्थाण्वीश्वर (थानेसर, हरियाणा)", tag: "उद्भव और उत्कर्ष",
+            title: "पुष्यभूति वंश की जड़ें",
+            summary: "गुप्त साम्राज्य के पतन और हूण आक्रमणों के बाद पुष्यभूति वंश ने स्थाण्वीश्वर (थानेसर) में अपना शासन स्थापित किया। नरवर्धन, राज्यवर्धन प्रथम और आदित्यवर्धन ने <em>महाराज</em> के रूप में शासन किया और उत्तर गुप्तों से वैवाहिक संबंध जोड़े।",
+            h1: "ऐतिहासिक संदर्भ", p1: "बाणभट्ट का <em>हर्षचरित</em> वंश की उत्पत्ति शैव भक्त पुष्यभूति से बताता है, जबकि ताम्रपत्रों (मधुबन व बांसखेड़ा) में ऐतिहासिक वंशावली नरवर्धन से शुरू होती है। आदित्यवर्धन का विवाह महासेनगुप्तदेवी से हुआ।",
+            h2: "प्रमुख पात्र व साक्ष्य", ul: ["<strong>पुष्यभूति:</strong> पारंपरिक आदिपुरुष", "<strong>नरवर्धन → आदित्यवर्धन:</strong> प्रारंभिक <em>महाराज</em>", "<strong>स्रोत:</strong> सोनपत मुहर, बांसखेड़ा व मधुबन ताम्रपत्र"]
+          },
+          {
+            year: "लगभग 580–605 ई.", place: "थानेसर और पश्चिमोत्तर सीमा", tag: "उद्भव और उत्कर्ष",
+            title: "प्रभाकरवर्धन द्वारा संप्रभुता की घोषणा",
+            summary: "चौथे शासक प्रभाकरवर्धन ने <em>महाराजाधिराज</em> की उपाधि धारण की। उन्होंने हूणों, गुर्जरों, मालवा और गांधार पर विजय पाई और पुत्री राज्यश्री का विवाह कन्नौज के मौखरि राजा ग्रहवर्मन से किया।",
+            h1: "थानेसर–कन्नौज धुरी", p1: "राज्यश्री के विवाह से गंगा के मैदान के दो सबसे शक्तिशाली राजवंश एक हो गए। रानी यशोमती से तीन संतानें हुईं: राज्यवर्धन, हर्षवर्धन (जन्म लगभग 590 ई.) और राज्यश्री।",
+            h2: "प्रमुख पात्र", ul: ["<strong>प्रभाकरवर्धन:</strong> \"हूण रूपी हिरण के लिए सिंह\" (<em>हर्षचरित</em>)", "<strong>रानी यशोमती:</strong> थानेसर की प्रमुख महारानी", "<strong>ग्रहवर्मन:</strong> कन्नौज के मौखरि राजा"]
+          },
+          {
+            year: "605 ई.", place: "थानेसर (सरस्वती तट)", tag: "606 ई. संकट",
+            title: "प्रभाकरवर्धन का निधन और यशोमती का सती होना",
+            summary: "जब युवराज राज्यवर्धन उत्तर-पश्चिम में हूणों से युद्ध कर रहे थे, प्रभाकरवर्धन गंभीर रूप से बीमार पड़ गए। पति के वियोग को न सहते हुए रानी यशोमती ने सरस्वती नदी के तट पर अग्नि-प्रवेश किया।",
+            h1: "प्रत्यक्ष विवरण", p1: "<em>हर्षचरित</em> में बाणभट्ट लिखते हैं कि 15 वर्षीय हर्ष ने शिकार से लौटकर माता यशोमती को रोकने का बहुत प्रयास किया। युद्ध से लौटे राज्यवर्धन पहले संन्यास लेना चाहते थे।",
+            h2: "परिणाम", ul: ["<strong>राज्यवर्धन द्वितीय:</strong> अनिच्छा से राजसिंहासन संभाला", "<strong>हर्षवर्धन:</strong> पिता के निधन के समय 15 वर्ष के थे"]
+          },
+          {
+            year: "605–606 ई.", place: "कन्नौज और बंगाल सीमा", tag: "606 ई. संकट",
+            title: "कन्नौज हत्याकांड और राज्यवर्धन की हत्या",
+            summary: "मालवा के देवगुप्त ने ग्रहवर्मन की हत्या कर राज्यश्री को बंदी बना लिया। राज्यवर्धन ने देवगुप्त की सेना को कुचल दिया, किंतु गौड़ (बंगाल) के राजा शशांक ने छल से उनकी हत्या कर दी। राज्यश्री भागकर विंध्य के जंगलों में चली गईं।",
+            h1: "दो ऐतिहासिक दृष्टिकोण", p1: "बाणभट्ट और ह्वेनसांग दोनों लिखते हैं कि शशांक ने झूठे आश्वासन देकर राज्यवर्धन को अपने शिविर में बुलाया और हत्या करवा दी। इसके बाद शशांक कुछ समय कन्नौज पर काबिज रहकर पूर्व लौट गया।",
+            h2: "प्रमुख विरोधी", ul: ["<strong>देवगुप्त:</strong> मालवा का शासक, राज्यवर्धन द्वारा पराजित", "<strong>शशांक:</strong> गौड़ (कर्णसुवर्ण) का राजा"]
+          },
+          {
+            year: "606 ई.", place: "थानेसर → विंध्य वन → कन्नौज", tag: "606 ई. संकट",
+            title: "हर्ष का राज्यारोहण और राज्यश्री की रक्षा",
+            summary: "मात्र 16 वर्ष की आयु में 606 ई. में हर्षवर्धन सिंहासन पर बैठे—जिससे <strong>हर्ष संवत</strong> की शुरुआत हुई। बौद्ध भिक्षु दिवाकरमित्र की मदद से उन्होंने विंध्य की पहाड़ियों में राज्यश्री को चिता में प्रवेश से ठीक पहले बचा लिया।",
+            h1: "दो राज्यों का एकीकरण", p1: "कोई मौखरि उत्तराधिकारी न होने से कन्नौज के मंत्रियों ने हर्ष को शासन के लिए आमंत्रित किया। हर्ष ने राजधानी कन्नौज स्थानांतरित की और राज्यश्री के साथ मिलकर शासन चलाया।",
+            h2: "प्रमुख पात्र", ul: ["<strong>हर्षवर्धन:</strong> 16 वर्ष में राज्याभिषेक; उपाधि <em>शीलादित्य</em>", "<strong>राज्यश्री:</strong> सह-शासिका और सम्मितीय बौद्ध दर्शन की विदुषी", "<strong>दिवाकरमित्र:</strong> रक्षा में सहायक बौद्ध भिक्षु"]
+          },
+          {
+            year: "606–612 ई.", place: "उत्तर और पूर्वी भारत", tag: "हर्ष का साम्राज्य",
+            title: "छह वर्षीय अभियान और कामरूप संधि",
+            summary: "हर्ष ने शशांक को घेरने के लिए कामरूप (असम) के राजा भास्करवर्मन से संधि की और छह वर्षों तक उत्तर भारत में अभियान चलाया। 612 ई. तक उन्होंने पंजाब, कन्नौज, बिहार और ओडिशा के हिस्सों को जीतकर <em>सकलोत्तरापथनाथ</em> की उपाधि पाई।",
+            h1: "साम्राज्य की सैन्य शक्ति", p1: "ह्वेनसांग के अनुसार हर्ष की सेना में 60,000 युद्ध हाथी और 1,00,000 घुड़सवार थे। लगभग 637 ई. में शशांक की मृत्यु के बाद हर्ष ने मगध और ओड्र (ओडिशा) को भी मिला लिया।",
+            h2: "मित्र व भूगोल", ul: ["<strong>भास्करवर्मन:</strong> कामरूप (असम) के राजा, आजीवन मित्र", "<strong>राजधानी:</strong> गंगा तट पर बसा कन्नौज (<em>कान्यकुब्ज</em>)"]
+          },
+          {
+            year: "लगभग 618–634 ई.", place: "नर्मदा नदी के तट पर", tag: "हर्ष का साम्राज्य",
+            title: "नर्मदा तट पर पुलकेशिन द्वितीय से सामना",
+            summary: "दक्कन की ओर विस्तार करने निकले हर्ष को बादामी के चालुक्य सम्राट <strong>पुलकेशिन द्वितीय</strong> के कड़े प्रतिरोध का सामना करना पड़ा। नर्मदा तट पर हार के बाद हर्ष ने नर्मदा को दोनों साम्राज्यों की सीमा स्वीकार किया।",
+            h1: "ऐहोल अभिलेख (634 ई.)", p1: "पुलकेशिन द्वितीय के दरबारी कवि रविकीर्ति ने ऐहोल प्रशस्ति में लिखा कि युद्ध में अपने हाथियों को गिरता देख हर्ष का \"हर्ष\" भय में पिघल गया। ह्वेनसांग भी इसकी पुष्टि करते हैं।",
+            h2: "सामरिक परिणाम", ul: ["<strong>दक्षिणी सीमा:</strong> नर्मदा नदी", "<strong>प्रतिद्वंद्वी सम्राट:</strong> बादामी के चालुक्य पुलकेशिन द्वितीय"]
+          },
+          {
+            year: "लगभग 627–641 ई.", place: "वल्लभी (भावनगर, गुजरात)", tag: "हर्ष का साम्राज्य",
+            title: "पश्चिमी सीमा और वल्लभी वैवाहिक संधि",
+            summary: "हर्ष ने गुजरात के वल्लभी (आधुनिक वल्लभीपुर) के मैत्रक शासकों के विरुद्ध अभियान चलाया। इस समृद्ध तटीय राज्य को मिलाने के बजाय उन्होंने अपनी पुत्री का विवाह मैत्रक राजा <strong>ध्रुवसेन द्वितीय (बालादित्य)</strong> से कर दिया।",
+            h1: "प्रत्यक्ष शासन से बढ़कर कूटनीति", p1: "हर्ष का साम्राज्य गंगा क्षेत्र में प्रत्यक्ष शासन और अधीनस्थ मित्र राजाओं (<em>सामन्तों</em>) के नेटवर्क पर आधारित था। 643 ई. में ध्रुवसेन द्वितीय प्रयाग सभा में दामाद के रूप में सम्मिलित हुए।",
+            h2: "प्रमुख पात्र", ul: ["<strong>ध्रुवसेन द्वितीय:</strong> वल्लभी के मैत्रक शासक (लगभग 627–641 ई.)", "<strong>हर्ष की पुत्री:</strong> ह्वेनसांग द्वारा उल्लिखित एकमात्र संतान"]
+          },
+          {
+            year: "630–644 ई.", place: "कन्नौज, नालंदा और प्रयाग", tag: "संस्कृति और धर्म",
+            title: "ह्वेनसांग, नालंदा और महामोक्ष परिषद",
+            summary: "चीनी यात्री <strong>ह्वेनसांग</strong> ने हर्ष के उदार कर, धर्मशालाओं और 100–200 गांवों के राजस्व से पोषित नालंदा महाविहार की भूरि-भूरि प्रशंसा की। 643 ई. में कन्नौज धर्मसभा और प्रयाग में 75-दिवसीय <strong>महामोक्ष परिषद</strong> हुई।",
+            h1: "प्रयाग का पंचवार्षिक दान", p1: "हर पांच वर्ष में गंगा-यमुना संगम पर हर्ष शिव, सूर्य और बुद्ध की आराधना कर पूरा राजकोष दान कर देते थे—अंत में अपने राजवस्त्र भी दान कर बहन राज्यश्री से साधारण वस्त्र मांगकर पहनते थे।",
+            h2: "शासन व अर्थव्यवस्था", ul: ["<strong>राजस्व विभाजन:</strong> 1/4 राज्य, 1/4 अधिकारी, 1/4 विद्वान, 1/4 दान", "<strong>कर व्यवस्था:</strong> उपज का केवल 1/6वां भाग कर"]
+          },
+          {
+            year: "लगभग 620–647 ई.", place: "राजदरबार, कन्नौज", tag: "संस्कृति और धर्म",
+            title: "संस्कृत साहित्यिक पुनर्जागरण और सम्राट नाटककार",
+            summary: "हर्ष का दरबार शास्त्रीय भारत का प्रमुख साहित्यिक केंद्र था। राजकवि <strong>बाणभट्ट</strong> (<em>हर्षचरित</em>, <em>कादंबरी</em>) और मयूर के साथ-साथ स्वयं हर्ष ने तीन प्रसिद्ध संस्कृत नाटक—<em>रत्नावली</em>, <em>प्रियदर्शिका</em> और <em>नागानंद</em>—लिखे।",
+            h1: "सम्राट के अपने हस्ताक्षर", p1: "<strong>बांसखेड़ा ताम्रपत्र</strong> के अंत में हर्ष के अपने हाथ का हस्ताक्षर अंकित है: <em>\"स्वहस्तो मम महाराजाधिराज श्री हर्षस्य\"</em>। उनका नाटक <em>नागानंद</em> करुणा और त्याग का अद्भुत संगम है।",
+            h2: "रचनाएं व विद्वान", ul: ["<strong>हर्षचरित:</strong> संस्कृत गद्य की प्रथम ऐतिहासिक जीवनी", "<strong>तीन नाटक:</strong> <em>रत्नावली</em>, <em>प्रियदर्शिका</em>, <em>नागानंद</em>"]
+          },
+          {
+            year: "641–646 ई.", place: "कन्नौज ↔ चांगआन (तांग चीन)", tag: "हर्ष का साम्राज्य",
+            title: "तांग चीन के साथ राजनयिक संबंध",
+            summary: "ह्वेनसांग की वापसी के बाद हर्ष ने 641 ई. में तांग सम्राट <strong>ताइज़ोंग</strong> के साथ सीधे राजनयिक संबंध स्थापित किए। हिमालय पार कई दूत-मंडल भेजे गए, जिनसे बौद्ध ग्रंथों और शर्करा बनाने की तकनीक का आदान-प्रदान हुआ।",
+            h1: "रेशम मार्ग व हिमालयी संपर्क", p1: "तांग अभिलेखों में हर्ष को \"शीलोयितो\" (शीलादित्य) कहा गया है। 647–648 ई. में सम्राट ताइज़ोंग ने राजदूत <strong>वांग शुआनत्से</strong> को तीसरे मिशन पर भेजा।",
+            h2: "प्रमुख पात्र", ul: ["<strong>सम्राट ताइज़ोंग:</strong> चीन के तांग सम्राट", "<strong>वांग शुआनत्से:</strong> कन्नौज भेजे गए तांग राजदूत"]
+          },
+          {
+            year: "647 ई. और उसके बाद", place: "कन्नौज → संपूर्ण उत्तर भारत", tag: "चिरस्थायी विरासत",
+            title: "कन्नौज का परिवर्तन और जीवंत विरासत",
+            summary: "647 ई. के आसपास हर्षवर्धन के निधन के बाद मंत्री <strong>अरुणाश्व</strong> ने कुछ समय कन्नौज पर अधिकार किया और 648 ई. में वांग शुआनत्से व तिब्बती-नेपाली सेना से संघर्ष हुआ। यद्यपि केंद्रीय साम्राज्य क्षेत्रीय राज्यों में बंटा, वर्धन विरासत जीवित रही: कन्नौज सदियों तक उत्तर भारत की प्रमुख राजधानी बना रहा, <strong>हर्ष संवत (606 ई.)</strong> अभिलेखों में चलता रहा और उनके नाटक व नालंदा की परंपरा अमर रही।",
+            h1: "निरंतरता और सांस्कृतिक प्रभाव", p1: "समकालीन अभिलेख, ह्वेनसांग और बाणभट्ट हर्ष की किसी पत्नी या पुत्रों का नाम नहीं लेते (बाद की लोककथाओं में \"दुर्गावती\" नाम संभवतः 16वीं सदी की रानी दुर्गावती से भ्रमित हुआ)। बाद में यशोवर्मन और गुर्जर-प्रतिहारों ने कन्नौज की उसी प्रतिष्ठा को आगे बढ़ाया।",
+            h2: "अमर कीर्तिमान", ul: ["<strong>हर्ष संवत (606 ई.):</strong> सदियों तक उत्तर भारतीय अभिलेखों में प्रयुक्त", "<strong>कन्नौज:</strong> उत्तर भारत का सर्वोच्च साम्राज्य-केंद्र बना रहा"]
+          },
+        ],
+      };
+
+      // Snapshot English originals from DOM before switching
+      const enSnapshot = {
+        title: document.title,
+        eyebrow: document.querySelector(".eyebrow").innerHTML,
+        h1: document.querySelector("h1").innerHTML,
+        lead: document.querySelector(".hero-lead").innerHTML,
+        stats: Array.from(document.querySelectorAll(".hero-stats > div")).map((d) => [
+          d.querySelector(".stat-label").innerHTML,
+          d.querySelector(".stat-val").innerHTML,
+        ]),
+        eras: Array.from(document.querySelectorAll(".era-btn")).map((b) => b.textContent),
+        expand: "Expand all notes",
+        collapse: "Collapse all notes",
+        lineageTitle: document.getElementById("lineage-heading").textContent,
+        lineageSub: document.querySelector(".lineage-section .section-sub").textContent,
+        timelineTitle: document.getElementById("timeline-heading").textContent,
+        timelineSub: document.querySelector(".timeline-section .section-sub").textContent,
+        readMore: "Read sources & context →",
+        readLess: "Hide sources & context ↑",
+        sourcesTitle: document.querySelector("footer.sources .section-title").textContent,
+        sourcesSub: document.querySelector("footer.sources .section-sub").textContent,
+        sources: Array.from(document.querySelectorAll(".source-card")).map((c) => [
+          c.querySelector("h3").innerHTML,
+          c.querySelector("p").innerHTML,
+        ]),
+        colophonLeft: document.querySelectorAll(".colophon span")[0].textContent,
+        colophonRight: document.querySelectorAll(".colophon span")[1].textContent,
+        rulers: Array.from(document.querySelectorAll(".ruler-card")).map((c) => [
+          c.querySelector(".ruler-num").innerHTML,
+          c.querySelector(".ruler-name").innerHTML,
+          c.querySelector(".ruler-dates").innerHTML,
+          c.querySelector(".ruler-note").innerHTML,
+        ]),
+        events: Array.from(document.querySelectorAll(".event")).map((ev) => {
+          const boxes = ev.querySelectorAll(".detail-box");
+          return {
+            year: ev.querySelector(".event-year").innerHTML,
+            place: ev.querySelector(".event-place").innerHTML,
+            tag: ev.querySelector(".event-era-tag").innerHTML,
+            title: ev.querySelector(".event-title").innerHTML,
+            summary: ev.querySelector(".event-summary").innerHTML,
+            h1: boxes[0].querySelector("h4").innerHTML,
+            p1: boxes[0].querySelector("p").innerHTML,
+            h2: boxes[1].querySelector("h4").innerHTML,
+            ul: Array.from(boxes[1].querySelectorAll("li")).map((li) => li.innerHTML),
+          };
+        }),
+      };
+
+      function applyLanguage(lang) {
+        currentLang = (lang === "en" || lang === "hi" || lang === "sa") ? lang : "sa";
+        document.documentElement.lang = currentLang;
+        try { localStorage.setItem("vardhana-lang", currentLang); } catch (_) {}
+
+        document.querySelectorAll(".lang-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.lang === currentLang);
+        });
+
+        const ui = currentLang === "en" ? enSnapshot : I18N_UI[currentLang];
+        const rulers = currentLang === "en" ? enSnapshot.rulers : I18N_RULERS[currentLang];
+        const evData = currentLang === "en" ? enSnapshot.events : I18N_EVENTS[currentLang];
+
+        document.title = ui.title;
+        document.querySelector(".eyebrow").innerHTML = ui.eyebrow;
+        document.querySelector("h1").innerHTML = ui.h1;
+        document.querySelector(".hero-lead").innerHTML = ui.lead;
+
+        document.querySelectorAll(".hero-stats > div").forEach((d, i) => {
+          d.querySelector(".stat-label").innerHTML = ui.stats[i][0];
+          d.querySelector(".stat-val").innerHTML = ui.stats[i][1];
+        });
+
+        document.querySelectorAll(".era-btn").forEach((b, i) => {
+          b.textContent = ui.eras[i];
+        });
+
+        expandAllBtn.textContent = allExpanded ? ui.collapse : ui.expand;
+        document.getElementById("lineage-heading").textContent = ui.lineageTitle;
+        document.querySelector(".lineage-section .section-sub").textContent = ui.lineageSub;
+        document.getElementById("timeline-heading").textContent = ui.timelineTitle;
+        document.querySelector(".timeline-section .section-sub").textContent = ui.timelineSub;
+
+        document.querySelectorAll(".ruler-card").forEach((c, i) => {
+          c.querySelector(".ruler-num").innerHTML = rulers[i][0];
+          c.querySelector(".ruler-name").innerHTML = rulers[i][1];
+          c.querySelector(".ruler-dates").innerHTML = rulers[i][2];
+          c.querySelector(".ruler-note").innerHTML = rulers[i][3];
+        });
+
+        document.querySelectorAll(".event").forEach((ev, i) => {
+          const item = evData[i];
+          ev.querySelector(".event-year").innerHTML = item.year;
+          ev.querySelector(".event-place").innerHTML = item.place;
+          ev.querySelector(".event-era-tag").innerHTML = item.tag;
+          ev.querySelector(".event-title").innerHTML = item.title;
+          ev.querySelector(".event-summary").innerHTML = item.summary;
+
+          const card = ev.querySelector(".event-card");
+          const btn = ev.querySelector(".details-btn");
+          btn.textContent = card.classList.contains("open") ? ui.readLess : ui.readMore;
+
+          const boxes = ev.querySelectorAll(".detail-box");
+          boxes[0].querySelector("h4").innerHTML = item.h1;
+          boxes[0].querySelector("p").innerHTML = item.p1;
+          boxes[1].querySelector("h4").innerHTML = item.h2;
+          boxes[1].querySelectorAll("li").forEach((li, liIdx) => {
+            if (item.ul[liIdx] !== undefined) li.innerHTML = item.ul[liIdx];
+          });
+        });
+
+        document.querySelector("footer.sources .section-title").textContent = ui.sourcesTitle;
+        document.querySelector("footer.sources .section-sub").textContent = ui.sourcesSub;
+        document.querySelectorAll(".source-card").forEach((c, i) => {
+          c.querySelector("h3").innerHTML = ui.sources[i][0];
+          c.querySelector("p").innerHTML = ui.sources[i][1];
+        });
+        const colSpans = document.querySelectorAll(".colophon span");
+        colSpans[0].textContent = ui.colophonLeft;
+        colSpans[1].textContent = ui.colophonRight;
+      }
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+      });
+
       // Smooth accordion toggles
       document.querySelectorAll(".details-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const card = btn.closest(".event-card");
           const isOpen = card.classList.toggle("open");
+          const ui = currentLang === "en" ? enSnapshot : I18N_UI[currentLang];
           btn.setAttribute("aria-expanded", String(isOpen));
-          btn.textContent = isOpen ? "Hide sources & context ↑" : "Read sources & context →";
+          btn.textContent = isOpen ? ui.readLess : ui.readMore;
         });
       });
 
-      let allExpanded = false;
       expandAllBtn.addEventListener("click", () => {
         allExpanded = !allExpanded;
+        const ui = currentLang === "en" ? enSnapshot : I18N_UI[currentLang];
         document.querySelectorAll(".event-card").forEach((card) => {
           card.classList.toggle("open", allExpanded);
           const btn = card.querySelector(".details-btn");
           if (btn) {
             btn.setAttribute("aria-expanded", String(allExpanded));
-            btn.textContent = allExpanded ? "Hide sources & context ↑" : "Read sources & context →";
+            btn.textContent = allExpanded ? ui.readLess : ui.readMore;
           }
         });
-        expandAllBtn.textContent = allExpanded ? "Collapse all notes" : "Expand all notes";
+        expandAllBtn.textContent = allExpanded ? ui.collapse : ui.expand;
       });
+
+      // Default to Sanskrit (sa) unless user previously picked another language
+      let savedLang = "sa";
+      try { savedLang = localStorage.getItem("vardhana-lang") || "sa"; } catch (_) {}
+      applyLanguage(savedLang);
 
       // Ruler card -> jump & spotlight event
       document.querySelectorAll(".ruler-card[data-jump]").forEach((card) => {
